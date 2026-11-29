@@ -1,0 +1,28 @@
+const express = require('express')
+const mongoose = require('mongoose');
+const app = express();
+app.use(express.json());
+
+const Student = mongoose.model('Student', new mongoose.Schema({
+    name: String, usn: { type: String, unique: true },
+    branch: String, semester: Number
+}));
+
+app.post('/students', async (req, res) =>
+    res.json(await Student.create(req.body)));
+
+app.get('/students', async (req, res) =>
+    res.json(await Student.find()));
+app.get('/students/:usn', async (req, res) =>
+    res.json(await Student.findOne({ usn: req.params.usn })));
+
+app.put('/students/:usn', async (req, res) =>
+    res.json(await Student.findOneAndUpdate(
+        { usn: req.params.usn }, req.body, { new: true }
+    )));
+
+app.delete('/students/:usn', async (req, res) =>
+    res.json(await Student.findOneAndDelete({ usn: req.params.usn })));
+
+mongoose.connect('mongodb://127.0.0.1:27017/studentDB')
+.then(() => app.listen(3000));
