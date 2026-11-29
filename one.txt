@@ -1,0 +1,32 @@
+var apiRouter = require('./routes/api');
+app.use('/api', apiRouter);
+
+Now create the parent router file:
+1. Right-click the routes folder.
+2. Click New File.
+3. Name it api.js.
+4. Paste this code:
+
+var router = require('express').Router();
+var child = require('./apiUsers');
+router.use((req, res, next) => {
+    console.log('Parent API Middleware');
+    next();
+});
+router.use('/users', child);
+module.exports = router;
+
+Next step: Create apiUsers.js
+1. In VS Code, right-click the routes folder.
+2. Click New File.
+3. Name it apiUsers.js.
+4. Paste this shorter code:
+
+var router = require('express').Router();
+router.use((req,res,next)=>{console.log('Child Users Middleware');next();});
+router.get('/',(req,res)=>res.send('List of all users'));
+router.get('/:id',(req,res)=>res.send('User ID: '+req.params.id));
+module.exports = router;
+
+http://localhost:3000/api/users/101
+http://localhost:3000/api/users
