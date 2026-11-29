@@ -1,0 +1,26 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+const app = express();
+
+app.use(express.json());
+
+const User = mongoose.model('User', new mongoose.Schema({
+    username: String, passwordHash: String
+}));
+
+app.post('/auth/register', async (req, res) => {
+    const { username, password } = req.body;
+    await User.create({ username, passwordHash: await bcrypt.hash(password, 10) });
+    res.send('Registration successful');
+}); 
+
+app.post('/auth/login', async (req, res) => {
+    const { username, password } = req.body;
+const u = await User.findOne({ username });
+res.send(u && await bcrypt.compare(password, u.passwordHash)
+    ? 'Login successful' : 'Invalid username or password');
+});
+
+mongoose.connect('mongodb://127.0.0.1:27017/authDB')
+.then(() => app.listen(3000));
